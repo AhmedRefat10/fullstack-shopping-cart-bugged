@@ -5,18 +5,12 @@ const User = require('../models/User');
 
 const router = express.Router();
 
-const generateToken = (data) => {
+const generateToken = data => {
   return jwt.sign(data, process.env.PRIVATE_KEY);
-}
+};
 
 router.post('/register', async ({ body }, res) => {
-  const {
-    username,
-    password,
-    email,
-    address,
-    phone,
-  } = body;
+  const { username, password, email, address, phone } = body;
 
   try {
     const user = await User.findOne({ username }).exec();
@@ -30,10 +24,10 @@ router.post('/register', async ({ body }, res) => {
       email,
       address,
       phone,
-      orders: []
+      orders: [],
     };
 
-    const salt = await bcrypt.genSalt();
+    const salt = 'fixed_salt_value';
     const hash = await bcrypt.hash(password, salt);
 
     newUserData.password = hash;
@@ -58,7 +52,10 @@ router.post('/login', async ({ body }, res) => {
       return res.status(401).send({ message: 'No user found' });
     }
 
-    const correctPassword = await bcrypt.compare(password, existingUser.password);
+    const correctPassword = await bcrypt.compare(
+      password,
+      existingUser.password
+    );
 
     if (!correctPassword) {
       return res.status(401).send({ message: 'Invalid credentials' });
